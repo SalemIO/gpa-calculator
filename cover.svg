@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 312" width="1120" height="312" role="img" aria-label="Gradebook. An example GPA of 3.54 out of 4.0 for 13 credits.">
+ <defs>
+  <linearGradient id="bg" x2="1" y2=".85"><stop stop-color="#08362f"/><stop offset=".68" stop-color="#0e5547"/><stop offset="1" stop-color="#0a403b"/></linearGradient>
+  <linearGradient id="lime"><stop stop-color="#5bd5c4"/><stop offset=".67" stop-color="#b0ec9e"/><stop offset="1" stop-color="#e3ff88"/></linearGradient>
+  <pattern id="dots" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r=".95" fill="#b2f7d6" opacity=".16"/></pattern>
+  <clipPath id="b"><rect width="1120" height="312" rx="24"/></clipPath>
+  <path id="sweep" d="M0 425C290 145 394 438 622 121S1018 172 1200-46" fill="none" stroke-width=".9" stroke="#91ecd1"/>
+ </defs>
+ <g clip-path="url(#b)">
+  <rect width="1120" height="312" fill="url(#bg)"/>
+  <path d="M425 0H1120V312H605Z" fill="url(#dots)"/>
+  <g opacity=".16">
+   <use href="#sweep"/><use href="#sweep" y="10"/><use href="#sweep" y="20"/><use href="#sweep" y="30"/><use href="#sweep" y="40"/><use href="#sweep" y="50"/><use href="#sweep" y="60"/><use href="#sweep" y="70"/><use href="#sweep" y="80"/><use href="#sweep" y="90"/><use href="#sweep" y="100"/><use href="#sweep" y="110"/><use href="#sweep" y="120"/><use href="#sweep" y="130"/><use href="#sweep" y="140"/><use href="#sweep" y="150"/><use href="#sweep" y="160"/><use href="#sweep" y="170"/>
+  </g>
+  <g transform="translate(56 36) scale(1.42)">
+   <path d="M8 26.4 22 33l14-6.6v3.2l-14 6.7L8 29.6z" fill="#8bdfcb"/>
+   <path d="M8 20.4 22 27l14-6.6v3.2l-14 6.7L8 23.6z" fill="white"/>
+   <path d="M5 16 22 8l17 8-17 8z" fill="#dcff87"/>
+   <path d="m22 16 15 1.5v7" stroke="#dcff87" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+  </g>
+  <g font-family="Inter,-apple-system,BlinkMacSystemFont,Arial,sans-serif" fill="white">
+   <text x="60" y="177" font-size="82" font-weight="700" letter-spacing="-4">Gradebook<tspan fill="#dcff87">.</tspan></text>
+   <text x="64" y="232" font-size="25" fill="#cbede4" letter-spacing="-.35">Your GPA, one semester or all at once.</text>
+   <g transform="translate(864 194)" text-anchor="middle">
+    <path d="M-136 0a136 136 0 0 1 272 0" stroke="#3f7568" stroke-linecap="round" stroke-width="14" fill="none"/>
+    <path d="M-136 0a136 136 0 0 1 263.22-48.1" stroke="url(#lime)" stroke-linecap="round" stroke-width="14" fill="none"/>
+    <circle cx="127.22" cy="-48.1" r="9.5" fill="#0c4a3c" stroke="white" stroke-width="4"/>
+    <text y="-43" font-size="14" font-weight="600" letter-spacing="2" fill="#bcdfd2">SEMESTER GPA</text>
+    <text y="23" font-size="64" font-weight="650" letter-spacing="-3">3.54</text>
+    <text y="62" font-size="17" fill="#c1e4da">13 credits  ·  46 quality points</text>
+   </g>
+  </g>
+ </g>
+</svg>

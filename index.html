@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b473f">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Estimate semester and cumulative GPA using course credits and grades on an adjustable 4.0 scale.">
+<title>Gradebook · GPA calculator</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script defer src="gpa.js"></script>
+<script defer src="course-parser.js"></script>
+<script defer src="terms.js"></script>
+<script defer src="quick-read.js"></script>
+<script defer src="scan.js"></script>
+<script defer src="import-ui.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M20.8 13a9.1 9.1 0 1 1-9.9-9.9A7.7 7.7 0 0 0 20.8 13Z"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+<symbol id="upload" viewBox="0 0 24 24"><path d="M12 15V3.5m-4.6 4.6L12 3.5l4.6 4.6M4 14v4.5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V14"/></symbol>
+<symbol id="paste" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1.5"/><path d="M7 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h7m5-17h2a2 2 0 0 1 2 2v3"/><rect x="10" y="10" width="11" height="12" rx="2"/><path d="M13 14h5m-5 4h3"/></symbol>
+<symbol id="sliders" viewBox="0 0 24 24"><path d="M3 7h5m4 0h9M3 17h9m4 0h5"/><circle cx="10" cy="7" r="2.4"/><circle cx="14" cy="17" r="2.4"/></symbol>
+<symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><path d="M9.5 9a2.55 2.55 0 1 1 4.5 1.8c-.95.85-2 1.1-2 2.7M12 16.8v.1"/></symbol>
+<symbol id="redo" viewBox="0 0 24 24"><path d="M3.5 10a8.4 8.4 0 1 1 1.7 7M3.5 4.5V10h5.6"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1zM12 6v14"/></symbol>
+<symbol id="history" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1.6 7.5M3 5v5h5M12 7v5l3.5 2"/></symbol>
+<symbol id="trash" viewBox="0 0 24 24"><path d="M3.5 6.7h17M9 6.7V5a1.6 1.6 0 0 1 1.6-1.6h2.8A1.6 1.6 0 0 1 15 5v1.7M5.6 7.2l.9 12c.07.9.8 1.5 1.7 1.5h7.6c.9 0 1.6-.6 1.7-1.5l.9-12M10 10.5v6.1M14 10.5v6.1"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="m6.5 9.5 5.5 5.4 5.5-5.4"/></symbol>
+<symbol id="calc" viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2.2"/><path d="M8.5 7h7M9 11h.1m2.9 0h.1m2.9 0h.1M9 14.3h.1m2.9 0h.1m2.9 0h.1M9 17.6h.1m2.9 0h.1m2.9 0h.1"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="11" rx="2.7"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 15v2"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4.6M12 8.2v-.1"/></symbol>
+<symbol id="layers" viewBox="0 0 24 24"><path d="m2 7.5 10-5 10 5-10 5-10-5ZM2 12l10 5 10-5M2 16.5l10 5 10-5"/></symbol>
+</defs>
+</svg>
+<header><div class="wrap head">
+<div class="brand"><img src="mark.svg" alt="" width="38" height="38">Gradebook</div>
+<nav aria-label="Calculator tools">
+<button class="quiet" id="scaleBtn"><svg class="ico"><use href="#sliders"/></svg><span>Grading scale</span></button>
+<button class="light" id="helpBtn"><svg class="ico"><use href="#help"/></svg><span>How to use</span></button>
+<button class="light" id="themeBtn" aria-label="Switch to dark mode"><svg class="ico" aria-hidden="true"><use class="moon" href="#moon"/><use class="sun" href="#sun"/></svg></button>
+</nav>
+</div></header>
+<main class="wrap">
+<noscript><p class="warning">Open the calculator in a browser with JavaScript enabled to enter your grades.</p></noscript>
+<div class="intro">
+<div><h1>GPA calculator<span aria-hidden="true">.</span></h1><p>Enter your grades or import a screenshot to see your GPA.</p></div>
+<div class="importActions"><button id="reset" class="quiet"><svg class="ico"><use href="#redo"/></svg><span>Clear all</span></button>
+<button class="primary" id="uploadBtn"><svg class="ico" aria-hidden="true"><use href="#upload"/></svg>Upload screenshot</button></div>
+<input id="screenshot" type="file" hidden accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp">
+</div>
+<div class="grid">
+<section class="card courses" aria-labelledby="coursesTitle">
+  <div class="heading"><svg class="ico"><use href="#book"/></svg><h2 id="coursesTitle">Semester courses</h2><span id="example" class="pill">Example</span></div>
+  <p id="courseHelp">Select final or expected grades. Courses without a grade stay out of your GPA.</p>
+  <div class="fields labels" aria-hidden="true">
+    <span>Course name <span class="optional">(optional)</span></span>
+    <span>Credits</span><span>Grade</span>
+    <span class="pointLabel">Points</span>
+  </div>
+  <div id="rows"></div>
+  <p class="warning" id="rowWarning" role="status" hidden></p>
+  <div class="creditTrack" aria-hidden="true"><div id="creditFill"></div></div>
+  <div class="rowActions"><span class="termPick addTarget" id="addTermWrap" hidden><select id="addTerm" aria-label="Semester for new course"></select><svg class="ico" aria-hidden="true"><use href="#down"/></svg></span><button class="primary" id="add"><svg class="ico"><use href="#plus"/></svg>Add course</button><button class="quiet" id="pasteBtn"><svg class="ico" aria-hidden="true"><use href="#paste"/></svg>Paste text</button><span id="rowStatus"></span></div>
+</section>
+<div class="scoreSlot"><section class="card score" aria-labelledby="semesterTitle">
+ <svg class="contour" aria-hidden="true" viewBox="0 0 400 435" preserveAspectRatio="none" id="art"></svg>
+ <div class="gaugeLabel"><h2 id="semesterTitle">Semester GPA</h2><span class="scoreFlag" id="scoreFlag">Live estimate</span></div>
+ <div class="meter" aria-hidden="true">
+ <svg viewBox="0 0 320 180" width="320" height="180" class="dial">
+ <defs><linearGradient id="arc" x1="0" x2="1"><stop stop-color="#63dbc2"/><stop offset=".56" stop-color="#b2ee9b"/><stop offset="1" stop-color="#dbfa85"/></linearGradient></defs>
+ <g fill="none" stroke-width="15" stroke-linecap="round">
+ <path d="M26 152 A134 134 0 0 1 294 152" stroke="#ffffff" stroke-opacity=".16"/>
+ <path id="progress" d="M26 152 A134 134 0 0 1 294 152" stroke="url(#arc)" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
+ </g>
+ <g id="ticks" stroke="#cceade" stroke-linecap="round"></g>
+ <g id="needle"><circle cx="26" cy="152" r="10.5" fill="#123f36" stroke="#fafef7" stroke-width="4"/></g>
+ </svg>
+ <div class="value"><strong id="semester">—</strong><span>out of 4.00</span></div>
+ <div class="endpoints"><span>0.0</span><span>4.0</span></div>
+ </div>
+ <div class="stats">
+ <div><span>GPA credits</span><strong id="hours">0</strong></div>
+ <div><span>Quality points</span><strong id="points">0.00</strong></div>
+ </div>
+ <button class="breakdown" id="detailsBtn"><svg class="ico"><use href="#calc"/></svg>View calculation</button>
+</section></div>
+<section class="card previous" aria-labelledby="prevTitle">
+ <div class="heading"><svg class="ico"><use href="#history"/></svg><h2 id="prevTitle">Previous semesters</h2><span class="pill quietPill">Optional</span></div>
+ <p id="prevHelp">Use the cumulative totals on your transcript before this semester.</p>
+ <div class="previousFields">
+ <label for="priorGpa"><span id="priorLabel">Current GPA</span><input id="priorGpa" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 3.20" aria-describedby="prevHelp priorGpaHint priorWarn"><span class="hint" id="priorGpaHint">Use the full GPA on your transcript, including all decimal places.</span></label>
+ <label for="priorHours">Previous GPA hours<input id="priorHours" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 50" aria-describedby="prevHelp priorHoursHint priorWarn"><span class="hint" id="priorHoursHint">Use cumulative GPA hours. Leave blank if you only have earned credits.</span></label>
+ </div>
+ <p class="warning" id="priorWarn" role="status" hidden></p>
+</section>
+<section class="card projected" aria-labelledby="cumulativeTitle">
+ <div class="heading"><svg class="ico"><use href="#layers"/></svg><h2 id="cumulativeTitle">Cumulative GPA</h2></div>
+ <div class="projectValue"><strong id="cumulative">—</strong><span id="delta" hidden></span></div>
+ <p id="overallNote"></p>
+</section>
+</div>
+<footer><span><svg class="ico"><use href="#lock"/></svg><span id="privacy">Saved in this browser only</span></span><span>4.0 scale &nbsp;·&nbsp; Unofficial estimate</span></footer>
+<p role="status" id="live" class="sr"></p>
+</main>
+<template id="course">
+<div class="fields course">
+ <input type="text" data-field="name" class="name" autocomplete="off" placeholder="e.g. Linear Algebra" maxlength="100">
+ <input type="text" data-field="credits" class="hours" inputmode="decimal" autocomplete="off" placeholder="e.g. 3" aria-describedby="courseHelp">
+ <div class="picker"><select data-field="grade" aria-describedby="courseHelp"></select><span class="grade" aria-hidden="true"></span><svg class="ico" aria-hidden="true"><use href="#down"/></svg></div>
+ <output class="quality">—</output>
+ <button class="icon remove"><svg class="ico"><use href="#trash"/></svg></button>
+</div>
+</template>
+<dialog id="importer" aria-labelledby="importTitle">
+ <div class="dialogHead">
+  <div class="heading"><svg class="ico" aria-hidden="true"><use href="#upload"/></svg><h2 id="importTitle">Import courses</h2></div>
+  <button class="icon close" aria-label="Cancel import"><svg class="ico"><use href="#x"/></svg></button>
+ </div>
+ <div class="dialogBody">
+  <div class="fileLine">
+   <span id="fileLabel">Choose a screenshot or paste your course list.</span>
+   <button id="chooseAgain" class="light">Choose image</button>
+  </div>
+  <div id="imageWrap" hidden>
+    <button class="imageView" id="zoomImage" aria-label="Enlarge screenshot" aria-pressed="false"><img id="courseImage" alt="Course screenshot for comparison"></button>
+    <span class="hint">Select the image to zoom in or out.</span>
+  </div>
+  <div id="scanBusy" hidden><p role="status" id="scanStatus"></p><progress id="scanProgress" max="100" value="0" aria-label="Screenshot reading progress"></progress></div>
+  <p class="warning" role="alert" id="scanError" hidden></p>
+  <div id="termSwitch" hidden>
+   <label for="scanTerm">Semester</label>
+   <div class="termControls">
+    <span class="termPick"><select id="scanTerm" aria-describedby="termSummary"></select><svg class="ico" aria-hidden="true"><use href="#down"/></svg></span>
+    <button class="light" id="allTerms" hidden>All semesters</button>
+   </div>
+   <p id="termSummary" aria-live="polite"></p>
+   <p id="termAdvice"></p>
+  </div>
+  <div id="scanTable" hidden>
+    <h3 id="reviewTitle">Review courses</h3>
+    <p class="scanHint" id="checkPrompt">Check each row against the screenshot. You can fill in any missing grades later.</p>
+    <div class="scanRow scanLabels" aria-hidden="true"><span>Course</span><span>Credits</span><span>Grade</span><span></span></div>
+    <div id="scanRows"></div>
+    <p id="scanNotice" class="warning" role="status" hidden></p>
+    <div class="scanAdd"><span class="termPick addTarget" id="scanAddTermWrap" hidden><select id="scanAddTerm" aria-label="Semester for missing course"></select><svg class="ico" aria-hidden="true"><use href="#down"/></svg></span><button class="quiet" id="anotherRow"><svg class="ico"><use href="#plus"/></svg>Add missing course</button></div>
+  </div>
+  <details id="rawSection">
+   <summary id="rawTitle">Paste course text instead</summary>
+   <label for="scanText">One course per line, including credits, grades and term if available</label>
+   <textarea id="scanText" rows="4" maxlength="100000" spellcheck="false" autocorrect="off" autocomplete="off" placeholder="ART 210    Ceramics    4    A&#10;MUS 230    Composition    3    B+"></textarea>
+   <button class="light" id="readText">Read text</button>
+  </details>
+  <p class="scanInfo"><svg class="ico"><use href="#lock"/></svg><span>Images are processed in your browser. The English reader may download a 2.8 MB language file from jsDelivr. Only the rows you import are added to the calculator.</span></p>
+ </div>
+ <div class="dialogFoot">
+  <label id="importModeLabel" hidden><span class="sr">How to import courses</span><select id="importMode"><option value="append">Add to my list</option><option value="replace">Replace my list</option></select><svg class="ico"><use href="#down"/></svg></label>
+  <span id="importContext" hidden></span>
+  <button class="quiet close">Cancel</button>
+  <button class="primary" id="confirmRows" disabled>Import courses</button>
+ </div>
+</dialog>
+<div id="dropOverlay" hidden><div><svg class="ico"><use href="#upload"/></svg>Drop your course screenshot here</div></div>
+<dialog id="guide" aria-labelledby="guideTitle">
+<div class="dialogHead"><h2 id="guideTitle">How to use the calculator</h2><button class="icon close" aria-label="Close instructions"><svg class="ico"><use href="#x"/></svg></button></div>
+<div class="dialogBody guide">
+<h3>Start with a screenshot</h3>
+<p>For a Banner transcript, include the Subject, Attempted Hours and Term columns. Upload the full View Grades screen. The newest detected semester is selected first. Choose <b>All semesters</b> to review all the visible terms together. For other portals, crop to one semester’s English course table. Choose <b>Upload screenshot</b>, drag in a PNG, JPG or WebP file, or paste a screenshot with ⌘V or Ctrl+V.</p>
+<p>Compare the suggested rows with the image, fix any errors and select <b>Import</b> with the course count. You can import a schedule and fill in the grades later. For a second image, choose whether to add or replace courses. Use <b>Paste text</b> if you have already copied the rows from your portal.</p>
+<h3>Working with multiple semesters</h3>
+<p>Each heading shows the GPA for that semester. The combined GPA divides all included quality points by all graded credit hours. It updates as you enter grades. Use the semester menu beside <b>Add course</b> to put a missing course in the right group.</p>
+<p>The portal GPA is a separate reference. Leave the previous totals empty if all your courses are listed. If you have earlier courses, enter only the cumulative GPA and GPA hours from <b>before the earliest included semester</b>. Check for duplicate rows if your screenshots overlap.</p>
+<h3>Enter courses manually</h3>
+<p>Choose <b>Clear example</b> to start with a blank sheet. Use <b>Load example</b> on an empty sheet to explore the sample grades. Add one row per course. Course names are optional and only help you identify the rows.</p>
+<h3>Enter credits and grades</h3>
+<p>Copy each course’s credit hours from your schedule. A 3-credit course gets <b>3</b>, regardless of how often the class meets. Pick a letter grade, such as <b>B+</b>. Try different expected grades to compare results.</p>
+<p><b>F</b> counts as zero points and still adds credits. Choose <b>W</b>, <b>P</b>, <b>I</b> or <b>Exclude</b> for courses that do not affect your GPA. Blank grades and zero-credit courses are skipped.</p>
+<h3>Include earlier semesters if you want</h3>
+<p>For semester GPA alone, leave both previous fields empty. If this is your first semester, enter 0 in both fields. For a cumulative estimate, enter your GPA before this term and the GPA hours behind it. For example, use <b>3.20</b> and <b>50</b> if your transcript lists those totals. Earned credits can include transfers or pass grades that your school excludes from GPA hours.</p>
+<h3>Check your grading scale</h3>
+<p>Open <b>Grading scale</b> to match the points in your handbook. Each graded row counts once. Include earlier grades in your previous totals only if those courses are absent from the table. For retakes, check your school’s replacement policy.</p>
+<p class="reference">Check your school’s grading and repeat policies. Gradebook gives an estimate and can differ from your official transcript.</p>
+</div>
+</dialog>
+<dialog id="scale" aria-labelledby="scaleTitle">
+<div class="dialogHead"><h2 id="scaleTitle">Grading scale</h2><button class="icon close" aria-label="Close grading scale"><svg class="ico"><use href="#x"/></svg></button></div>
+<div class="dialogBody">
+<p>Use the points from your school’s handbook. Choose a 4.0 preset or edit the values below.</p>
+<div class="presets"><button id="hundredths" class="light">A− 3.67 &nbsp; B+ 3.33</button><button id="tenths" class="light">A− 3.70 &nbsp; B+ 3.30</button></div>
+<div id="scaleFields"></div>
+<p class="warning" id="scaleWarn" role="alert" hidden></p>
+<p class="reference">A+ is capped at 4.00 and F counts as 0.00. Check your university handbook for the points between them.</p>
+</div>
+<div class="dialogFoot"><button class="quiet close">Cancel</button><button id="apply" class="primary">Apply scale</button></div>
+</dialog>
+<dialog id="details" aria-labelledby="detailsTitle">
+<div class="dialogHead"><h2 id="detailsTitle">GPA calculation</h2><button class="icon close" aria-label="Close calculation"><svg class="ico"><use href="#x"/></svg></button></div>
+<div id="math" class="dialogBody"></div>
+</dialog>
+<div id="undoPanel" role="status" hidden><span id="undoText"></span><button id="undo">Undo</button><button class="icon" id="dismiss" aria-label="Dismiss"><svg class="ico"><use href="#x"/></svg></button></div>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "gradebook-gpa-calculator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A credit-weighted GPA calculator with browser-local screenshot recognition.",
+  "scripts": {
+    "test": "node --test gradebook.test.cjs",
+    "build:ocr": "node prepare-ocr.cjs"
+  },
+  "devDependencies": {
+    "tesseract.js-core": "7.0.0"
+  }
+}
